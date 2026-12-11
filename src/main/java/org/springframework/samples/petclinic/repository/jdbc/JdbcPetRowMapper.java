@@ -28,13 +28,13 @@ import java.time.LocalDate;
 public class JdbcPetRowMapper implements RowMapper<JdbcPet> {
 
     @Override
-    public JdbcPet mapRow(ResultSet rs, int rownum) throws SQLException {
+    public JdbcPet mapRow(ResultSet resultSet, int rowNum) throws SQLException {
         JdbcPet pet = new JdbcPet();
-        pet.setId(rs.getInt("pets_id"));
-        pet.setName(rs.getString("name"));
-        pet.setBirthDate(rs.getObject("birth_date", LocalDate.class));
-        pet.setTypeId(rs.getInt("type_id"));
-        pet.setOwnerId(rs.getInt("owner_id"));
+        pet.setId(resultSet.getInt("pets_id"));
+        pet.setName(resultSet.getString("name"));
+        pet.setBirthDate(resultSet.getObject("birth_date", LocalDate.class));
+        pet.setTypeId(resultSet.getInt("type_id"));
+        pet.setOwnerId(resultSet.getInt("owner_id"));
         return pet;
     }
 }

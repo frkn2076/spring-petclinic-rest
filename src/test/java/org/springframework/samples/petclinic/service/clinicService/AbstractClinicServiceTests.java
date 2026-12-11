@@ -81,7 +81,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldInsertOwner() {
         Collection<Owner> owners = this.clinicService.findOwnerByLastName("Schultz");
-        int found = owners.size();
+        int initialOwnerCount = owners.size();
 
         Owner owner = new Owner();
         owner.setFirstName("Sam");
@@ -93,7 +93,7 @@ abstract class AbstractClinicServiceTests {
         assertThat(owner.getId().longValue()).isNotEqualTo(0);
         assertThat(owner.getPet("null value")).isNull();
         owners = this.clinicService.findOwnerByLastName("Schultz");
-        assertThat(owners.size()).isEqualTo(found + 1);
+        assertThat(owners.size()).isEqualTo(initialOwnerCount + 1);
     }
 
     @Test
@@ -133,7 +133,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldInsertPetIntoDatabaseAndGenerateId() {
         Owner owner6 = this.clinicService.findOwnerById(6);
-        int found = owner6.getPets().size();
+        int initialPetCount = owner6.getPets().size();
 
         Pet pet = new Pet();
         pet.setName("bowser");
@@ -141,13 +141,13 @@ abstract class AbstractClinicServiceTests {
         pet.setType(EntityUtils.getById(types, PetType.class, 2));
         pet.setBirthDate(LocalDate.now());
         owner6.addPet(pet);
-        assertThat(owner6.getPets().size()).isEqualTo(found + 1);
+        assertThat(owner6.getPets().size()).isEqualTo(initialPetCount + 1);
 
         this.clinicService.savePet(pet);
         this.clinicService.saveOwner(owner6);
 
         owner6 = this.clinicService.findOwnerById(6);
-        assertThat(owner6.getPets().size()).isEqualTo(found + 1);
+        assertThat(owner6.getPets().size()).isEqualTo(initialPetCount + 1);
         // checks that id has been generated
         assertThat(pet.getId()).isNotNull();
     }
@@ -181,7 +181,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldAddNewVisitForPet() {
         Pet pet7 = this.clinicService.findPetById(7);
-        int found = pet7.getVisits().size();
+        int initialVisitCount = pet7.getVisits().size();
         Visit visit = new Visit();
         pet7.addVisit(visit);
         visit.setDate(LocalDate.now());
@@ -190,7 +190,7 @@ abstract class AbstractClinicServiceTests {
         this.clinicService.savePet(pet7);
 
         pet7 = this.clinicService.findPetById(7);
-        assertThat(pet7.getVisits().size()).isEqualTo(found + 1);
+        assertThat(pet7.getVisits().size()).isEqualTo(initialVisitCount + 1);
         assertThat(visit.getId()).isNotNull();
     }
 
@@ -198,10 +198,10 @@ abstract class AbstractClinicServiceTests {
        void shouldFindVisitsByPetId() throws Exception {
         Collection<Visit> visits = this.clinicService.findVisitsByPetId(7);
         assertThat(visits.size()).isEqualTo(2);
-        Visit[] visitArr = visits.toArray(new Visit[visits.size()]);
-        assertThat(visitArr[0].getPet()).isNotNull();
-        assertThat(visitArr[0].getDate()).isNotNull();
-        assertThat(visitArr[0].getPet().getId()).isEqualTo(7);
+        Visit[] visitArray = visits.toArray(new Visit[visits.size()]);
+        assertThat(visitArray[0].getPet()).isNotNull();
+        assertThat(visitArray[0].getDate()).isNotNull();
+        assertThat(visitArray[0].getPet().getId()).isEqualTo(7);
     }
 
     @Test
@@ -246,7 +246,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldInsertVisit() {
         Collection<Visit> visits = this.clinicService.findAllVisits();
-        int found = visits.size();
+        int initialVisitCount = visits.size();
 
         Pet pet = this.clinicService.findPetById(1);
 
@@ -260,19 +260,19 @@ abstract class AbstractClinicServiceTests {
         assertThat(visit.getId().longValue()).isNotEqualTo(0);
 
         visits = this.clinicService.findAllVisits();
-        assertThat(visits.size()).isEqualTo(found + 1);
+        assertThat(visits.size()).isEqualTo(initialVisitCount + 1);
     }
 
     @Test
     @Transactional
     void shouldUpdateVisit(){
     	Visit visit = this.clinicService.findVisitById(1);
-    	String oldDesc = visit.getDescription();
-        String newDesc = oldDesc + "X";
-        visit.setDescription(newDesc);
+    	String oldDescription = visit.getDescription();
+        String newDescription = oldDescription + "X";
+        visit.setDescription(newDescription);
         this.clinicService.saveVisit(visit);
         visit = this.clinicService.findVisitById(1);
-        assertThat(visit.getDescription()).isEqualTo(newDesc);
+        assertThat(visit.getDescription()).isEqualTo(newDescription);
     }
 
     @Test
@@ -299,7 +299,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldInsertVet() {
         Collection<Vet> vets = this.clinicService.findAllVets();
-        int found = vets.size();
+        int initialVetCount = vets.size();
 
         Vet vet = new Vet();
         vet.setFirstName("John");
@@ -309,7 +309,7 @@ abstract class AbstractClinicServiceTests {
         assertThat(vet.getId().longValue()).isNotEqualTo(0);
 
         vets = this.clinicService.findAllVets();
-        assertThat(vets.size()).isEqualTo(found + 1);
+        assertThat(vets.size()).isEqualTo(initialVetCount + 1);
     }
 
     @Test
@@ -398,7 +398,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldInsertPetType() {
         Collection<PetType> petTypes = this.clinicService.findAllPetTypes();
-        int found = petTypes.size();
+        int initialPetTypeCount = petTypes.size();
 
         PetType petType = new PetType();
         petType.setName("tiger");
@@ -407,19 +407,19 @@ abstract class AbstractClinicServiceTests {
         assertThat(petType.getId().longValue()).isNotEqualTo(0);
 
         petTypes = this.clinicService.findAllPetTypes();
-        assertThat(petTypes.size()).isEqualTo(found + 1);
+        assertThat(petTypes.size()).isEqualTo(initialPetTypeCount + 1);
     }
 
     @Test
     @Transactional
     void shouldUpdatePetType(){
     	PetType petType = this.clinicService.findPetTypeById(1);
-    	String oldLastName = petType.getName();
-        String newLastName = oldLastName + "X";
-        petType.setName(newLastName);
+    	String oldName = petType.getName();
+        String newName = oldName + "X";
+        petType.setName(newName);
         this.clinicService.savePetType(petType);
         petType = this.clinicService.findPetTypeById(1);
-        assertThat(petType.getName()).isEqualTo(newLastName);
+        assertThat(petType.getName()).isEqualTo(newName);
     }
 
     @Test
@@ -455,7 +455,7 @@ abstract class AbstractClinicServiceTests {
     @Transactional
     void shouldInsertSpecialty() {
         Collection<Specialty> specialties = this.clinicService.findAllSpecialties();
-        int found = specialties.size();
+        int initialSpecialtyCount = specialties.size();
 
         Specialty specialty = new Specialty();
         specialty.setName("dermatologist");
@@ -464,19 +464,19 @@ abstract class AbstractClinicServiceTests {
         assertThat(specialty.getId().longValue()).isNotEqualTo(0);
 
         specialties = this.clinicService.findAllSpecialties();
-        assertThat(specialties.size()).isEqualTo(found + 1);
+        assertThat(specialties.size()).isEqualTo(initialSpecialtyCount + 1);
     }
 
     @Test
     @Transactional
     void shouldUpdateSpecialty(){
     	Specialty specialty = this.clinicService.findSpecialtyById(1);
-    	String oldLastName = specialty.getName();
-        String newLastName = oldLastName + "X";
-        specialty.setName(newLastName);
+    	String oldName = specialty.getName();
+        String newName = oldName + "X";
+        specialty.setName(newName);
         this.clinicService.saveSpecialty(specialty);
         specialty = this.clinicService.findSpecialtyById(1);
-        assertThat(specialty.getName()).isEqualTo(newLastName);
+        assertThat(specialty.getName()).isEqualTo(newName);
     }
 
     @Test

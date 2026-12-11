@@ -78,8 +78,8 @@ public class VetRestControllerV1 implements VetsApi {
         HttpHeaders headers = new HttpHeaders();
         Vet vet = vetMapper.toVet(vetDto);
         if(vet.getNrOfSpecialties() > 0){
-            List<Specialty> vetSpecialities = this.clinicService.findSpecialtiesByNameIn(vet.getSpecialties().stream().map(Specialty::getName).collect(Collectors.toSet()));
-            vet.setSpecialties(vetSpecialities);
+            List<Specialty> resolvedSpecialties = this.clinicService.findSpecialtiesByNameIn(vet.getSpecialties().stream().map(Specialty::getName).collect(Collectors.toSet()));
+            vet.setSpecialties(resolvedSpecialties);
         }
         this.clinicService.saveVet(vet);
         headers.setLocation(ResourceLocation.of("vets", vet.getId()));
@@ -96,12 +96,12 @@ public class VetRestControllerV1 implements VetsApi {
         currentVet.setFirstName(vetDto.getFirstName());
         currentVet.setLastName(vetDto.getLastName());
         currentVet.clearSpecialties();
-        for (Specialty spec : specialtyMapper.toSpecialtys(vetDto.getSpecialties())) {
-            currentVet.addSpecialty(spec);
+        for (Specialty specialty : specialtyMapper.toSpecialtys(vetDto.getSpecialties())) {
+            currentVet.addSpecialty(specialty);
         }
         if(currentVet.getNrOfSpecialties() > 0){
-            List<Specialty> vetSpecialities = this.clinicService.findSpecialtiesByNameIn(currentVet.getSpecialties().stream().map(Specialty::getName).collect(Collectors.toSet()));
-            currentVet.setSpecialties(vetSpecialities);
+            List<Specialty> resolvedSpecialties = this.clinicService.findSpecialtiesByNameIn(currentVet.getSpecialties().stream().map(Specialty::getName).collect(Collectors.toSet()));
+            currentVet.setSpecialties(resolvedSpecialties);
         }
         this.clinicService.saveVet(currentVet);
         return new ResponseEntity<>(vetMapper.toVetDto(currentVet), HttpStatus.NO_CONTENT);

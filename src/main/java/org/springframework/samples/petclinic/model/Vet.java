@@ -52,9 +52,9 @@ public class Vet extends Person {
 
     @XmlElement
     public List<Specialty> getSpecialties() {
-        List<Specialty> sortedSpecs = new ArrayList<>(getSpecialtiesInternal());
-        sortedSpecs.sort(Comparator.comparing(Specialty::getName, String.CASE_INSENSITIVE_ORDER));
-        return Collections.unmodifiableList(sortedSpecs);
+        List<Specialty> sortedSpecialties = new ArrayList<>(getSpecialtiesInternal());
+        sortedSpecialties.sort(Comparator.comparing(Specialty::getName, String.CASE_INSENSITIVE_ORDER));
+        return Collections.unmodifiableList(sortedSpecialties);
     }
 
     public void setSpecialties(List<Specialty> specialties) {

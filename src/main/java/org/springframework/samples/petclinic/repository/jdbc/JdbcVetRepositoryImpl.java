@@ -86,16 +86,16 @@ public class JdbcVetRepositoryImpl implements VetRepository {
 
         // Build each vet's list of specialties.
         for (Vet vet : vets) {
-            final List<Integer> vetSpecialtiesIds = this.jdbcTemplate.query(
+            final List<Integer> specialtyIds = this.jdbcTemplate.query(
                 "SELECT specialty_id FROM vet_specialties WHERE vet_id=?",
                 new BeanPropertyRowMapper<Integer>() {
                     @Override
-                    public Integer mapRow(ResultSet rs, int row) throws SQLException {
-                        return rs.getInt(1);
+                    public Integer mapRow(ResultSet resultSet, int rowNum) throws SQLException {
+                        return resultSet.getInt(1);
                     }
                 },
                 vet.getId());
-            for (int specialtyId : vetSpecialtiesIds) {
+            for (int specialtyId : specialtyIds) {
                 Specialty specialty = EntityUtils.getById(specialties, Specialty.class, specialtyId);
                 vet.addSpecialty(specialty);
             }
@@ -117,16 +117,16 @@ public class JdbcVetRepositoryImpl implements VetRepository {
 			final List<Specialty> specialties = this.namedParameterJdbcTemplate.query(
 					"SELECT id, name FROM specialties", vetParams, BeanPropertyRowMapper.newInstance(Specialty.class));
 
-			final List<Integer> vetSpecialtiesIds = this.namedParameterJdbcTemplate.query(
+			final List<Integer> specialtyIds = this.namedParameterJdbcTemplate.query(
 					"SELECT specialty_id FROM vet_specialties WHERE vet_id=:id",
 					vetParams,
 					new BeanPropertyRowMapper<Integer>() {
 						@Override
-						public Integer mapRow(ResultSet rs, int row) throws SQLException {
-							return rs.getInt(1);
+						public Integer mapRow(ResultSet resultSet, int rowNum) throws SQLException {
+							return resultSet.getInt(1);
 						}
 					});
-			for (int specialtyId : vetSpecialtiesIds) {
+			for (int specialtyId : specialtyIds) {
 				Specialty specialty = EntityUtils.getById(specialties, Specialty.class, specialtyId);
 				vet.addSpecialty(specialty);
 			}
@@ -163,9 +163,9 @@ public class JdbcVetRepositoryImpl implements VetRepository {
 		Map<String, Object> params = new HashMap<>();
 		params.put("id", vet.getId());
 		this.namedParameterJdbcTemplate.update("DELETE FROM vet_specialties WHERE vet_id=:id", params);
-		for (Specialty spec : vet.getSpecialties()) {
-			params.put("spec_id", spec.getId());
-			if(spec.getId() != null) {
+		for (Specialty specialty : vet.getSpecialties()) {
+			params.put("spec_id", specialty.getId());
+			if(specialty.getId() != null) {
 				this.namedParameterJdbcTemplate.update("INSERT INTO vet_specialties VALUES (:id, :spec_id)", params);
 			}
 		}

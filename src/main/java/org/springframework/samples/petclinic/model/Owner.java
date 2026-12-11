@@ -120,9 +120,9 @@ public class Owner extends Person {
         name = name.toLowerCase();
         for (Pet pet : getPetsInternal()) {
             if (!ignoreNew || !pet.isNew()) {
-                String compName = pet.getName();
-                compName = compName.toLowerCase();
-                if (compName.equals(name)) {
+                String normalizedPetName = pet.getName();
+                normalizedPetName = normalizedPetName.toLowerCase();
+                if (normalizedPetName.equals(name)) {
                     return pet;
                 }
             }
@@ -131,7 +131,7 @@ public class Owner extends Person {
     }
 
     public Pet getPet(Integer petId) {
-        return getPetsInternal().stream().filter(p -> p.getId().equals(petId)).findFirst().orElse(null);
+        return getPetsInternal().stream().filter(pet -> pet.getId().equals(petId)).findFirst().orElse(null);
     }
 
     @Override
