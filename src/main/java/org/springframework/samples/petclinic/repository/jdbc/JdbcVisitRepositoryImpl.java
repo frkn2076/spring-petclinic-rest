@@ -147,14 +147,14 @@ public class JdbcVisitRepositoryImpl implements VisitRepository {
     protected class JdbcVisitRowMapperExt implements RowMapper<Visit> {
 
         @Override
-        public Visit mapRow(ResultSet rs, int rowNum) throws SQLException {
+        public Visit mapRow(ResultSet resultSet, int rowNum) throws SQLException {
             Visit visit = new Visit();
-            visit.setId(rs.getInt("visit_id"));
-            Date visitDate = rs.getDate("visit_date");
+            visit.setId(resultSet.getInt("visit_id"));
+            Date visitDate = resultSet.getDate("visit_date");
             visit.setDate(new java.sql.Date(visitDate.getTime()).toLocalDate());
-            visit.setDescription(rs.getString("description"));
+            visit.setDescription(resultSet.getString("description"));
             Map<String, Object> params = new HashMap<>();
-            params.put("id", rs.getInt("pets_id"));
+            params.put("id", resultSet.getInt("pets_id"));
             JdbcPet pet = JdbcVisitRepositoryImpl.this.namedParameterJdbcTemplate.queryForObject(
                 "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id FROM pets WHERE pets.id=:id",
                 params,

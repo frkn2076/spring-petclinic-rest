@@ -56,14 +56,14 @@ public class ExceptionControllerAdvice {
      * Private method for constructing the {@link ProblemDetail} object passing the name and details of the exception
      * class.
      *
-     * @param e     Object referring to the thrown exception.
+     * @param exception     Object referring to the thrown exception.
      * @param status HTTP response status.
-     * @param url URL request.
+     * @param requestUrl URL request.
      */
-    private ProblemDetail detailBuild(Exception e, HttpStatus status, StringBuffer url, String detail) {
+    private ProblemDetail detailBuild(Exception exception, HttpStatus status, StringBuffer requestUrl, String detail) {
         ProblemDetail problemDetail = ProblemDetail.forStatus(status);
-        problemDetail.setType(URI.create(url.toString()));
-        problemDetail.setTitle(e.getClass().getSimpleName());
+        problemDetail.setType(URI.create(requestUrl.toString()));
+        problemDetail.setTitle(exception.getClass().getSimpleName());
         problemDetail.setDetail(detail);
         problemDetail.setProperty("timestamp", Instant.now());
         problemDetail.setProperty("schemaValidationErrors", List.<ValidationMessageDto>of());
@@ -73,16 +73,16 @@ public class ExceptionControllerAdvice {
     /**
      * Handles all general exceptions by returning a 500 Internal Server Error status with error details.
      *
-     * @param e The {@link Exception} to be handled
+     * @param exception The {@link Exception} to be handled
      * @param request {@link HttpServletRequest} object referring to the current request.
      * @return A {@link ResponseEntity} containing the error information and a 500 Internal Server Error status
      */
     @ExceptionHandler(Exception.class)
     @ResponseBody
-    public ResponseEntity<ProblemDetail> handleGeneralException(Exception e, HttpServletRequest request) {
-        logger.error("Unexpected error at {} {}", request.getMethod(), request.getRequestURI(), e);
+    public ResponseEntity<ProblemDetail> handleGeneralException(Exception exception, HttpServletRequest request) {
+        logger.error("Unexpected error at {} {}", request.getMethod(), request.getRequestURI(), exception);
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
-        ProblemDetail detail = this.detailBuild(e, status, request.getRequestURL(), ERROR_UNEXPECTED);
+        ProblemDetail detail = this.detailBuild(exception, status, request.getRequestURL(), ERROR_UNEXPECTED);
         return ResponseEntity.status(status).body(detail);
     }
 
@@ -90,37 +90,37 @@ public class ExceptionControllerAdvice {
      * Handles {@link DataIntegrityViolationException} which typically indicates database constraint violations. This
      * method returns a 404 Not Found status if an entity does not exist.
      *
-     * @param e The {@link DataIntegrityViolationException} to be handled
+     * @param exception The {@link DataIntegrityViolationException} to be handled
      * @param request {@link HttpServletRequest} object referring to the current request.
      * @return A {@link ResponseEntity} containing the error information and a 404 Not Found status
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseBody
-    public ResponseEntity<ProblemDetail> handleDataIntegrityViolationException(DataIntegrityViolationException e, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleDataIntegrityViolationException(DataIntegrityViolationException exception, HttpServletRequest request) {
         logger.warn("Data integrity violation at {} {}: {}",
             request.getMethod(),
             request.getRequestURI(),
-            e.getMessage());
-        logger.debug("Data integrity violation stacktrace", e);
+            exception.getMessage());
+        logger.debug("Data integrity violation stacktrace", exception);
         HttpStatus status = HttpStatus.NOT_FOUND;
-        ProblemDetail detail = this.detailBuild(e, status, request.getRequestURL(), ERROR_DATA_INTEGRITY);
+        ProblemDetail detail = this.detailBuild(exception, status, request.getRequestURL(), ERROR_DATA_INTEGRITY);
         return ResponseEntity.status(status).body(detail);
     }
 
     /**
      * Handles exception thrown by Bean Validation on controller methods parameters
      *
-     * @param e The {@link MethodArgumentNotValidException} to be handled
+     * @param exception The {@link MethodArgumentNotValidException} to be handled
      * @param request {@link HttpServletRequest} object referring to the current request.
      * @return A {@link ResponseEntity} containing the error information and a 400 Bad Request status.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseBody
-    public ResponseEntity<ProblemDetail> handleMethodArgumentNotValidException(MethodArgumentNotValidException e, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception, HttpServletRequest request) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         BindingErrorsResponse errors = new BindingErrorsResponse();
-        BindingResult bindingResult = e.getBindingResult();
-        ProblemDetail detail = this.detailBuild(e, status, request.getRequestURL(), ERROR_INVALID_REQUEST);
+        BindingResult bindingResult = exception.getBindingResult();
+        ProblemDetail detail = this.detailBuild(exception, status, request.getRequestURL(), ERROR_INVALID_REQUEST);
         if (bindingResult.hasErrors()) {
             errors.addAllErrors(bindingResult);
             List<ValidationMessageDto> schemaValidationErrors = bindingResult.getFieldErrors().stream()

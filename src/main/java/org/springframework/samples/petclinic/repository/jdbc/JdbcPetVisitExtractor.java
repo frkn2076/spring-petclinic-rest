@@ -34,21 +34,21 @@ public class JdbcPetVisitExtractor extends
     }
 
     @Override
-    protected Integer mapPrimaryKey(ResultSet rs) throws SQLException {
-        return rs.getInt("pets_id");
+    protected Integer mapPrimaryKey(ResultSet resultSet) throws SQLException {
+        return resultSet.getInt("pets_id");
     }
 
     @Override
-    protected Integer mapForeignKey(ResultSet rs) throws SQLException {
-        if (rs.getObject("visits_pet_id") == null) {
+    protected Integer mapForeignKey(ResultSet resultSet) throws SQLException {
+        if (resultSet.getObject("visits_pet_id") == null) {
             return null;
         } else {
-            return rs.getInt("visits_pet_id");
+            return resultSet.getInt("visits_pet_id");
         }
     }
 
     @Override
-    protected void addChild(JdbcPet root, Visit child) {
-        root.addVisit(child);
+    protected void addChild(JdbcPet pet, Visit visit) {
+        pet.addVisit(visit);
     }
 }

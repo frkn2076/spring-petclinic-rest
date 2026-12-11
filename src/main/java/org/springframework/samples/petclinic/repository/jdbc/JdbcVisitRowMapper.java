@@ -30,11 +30,11 @@ import java.time.LocalDate;
 class JdbcVisitRowMapper implements RowMapper<Visit> {
 
     @Override
-    public Visit mapRow(ResultSet rs, int row) throws SQLException {
+    public Visit mapRow(ResultSet resultSet, int rowNum) throws SQLException {
         Visit visit = new Visit();
-        visit.setId(rs.getInt("visit_id"));
-        visit.setDate(rs.getObject("visit_date", LocalDate.class));
-        visit.setDescription(rs.getString("description"));
+        visit.setId(resultSet.getInt("visit_id"));
+        visit.setDate(resultSet.getObject("visit_date", LocalDate.class));
+        visit.setDescription(resultSet.getString("description"));
         return visit;
     }
 }

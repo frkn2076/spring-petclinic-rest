@@ -71,10 +71,10 @@ public class PetTypeRestControllerV1 implements PettypesApi {
     @Override
     public ResponseEntity<PetTypeDto> addPetType(PetTypeFieldsDto petTypeFieldsDto) {
         HttpHeaders headers = new HttpHeaders();
-        final PetType type = petTypeMapper.toPetType(petTypeFieldsDto);
-        this.clinicService.savePetType(type);
-        headers.setLocation(ResourceLocation.of("pettypes", type.getId()));
-        return new ResponseEntity<>(petTypeMapper.toPetTypeDto(type), headers, HttpStatus.CREATED);
+        final PetType petType = petTypeMapper.toPetType(petTypeFieldsDto);
+        this.clinicService.savePetType(petType);
+        headers.setLocation(ResourceLocation.of("pettypes", petType.getId()));
+        return new ResponseEntity<>(petTypeMapper.toPetTypeDto(petType), headers, HttpStatus.CREATED);
     }
 
     @PreAuthorize("hasRole(@roles.VET_ADMIN)")
